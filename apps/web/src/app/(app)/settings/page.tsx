@@ -6,6 +6,7 @@ import { connectNotion, disconnectBigin, disconnectNotion } from "@/lib/actions/
 import { listConnections } from "@/lib/integrations/store";
 import { ADMIN_ROLES, hasRole, requireWorkspace } from "@/lib/auth";
 import { integrationStatus } from "@/lib/env";
+import { aiRoute } from "@/lib/ai/provider";
 import { PLANS, planState } from "@/lib/plans";
 import type { Membership } from "@/lib/types";
 
@@ -137,8 +138,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <SectionTitle>Integrations</SectionTitle>
       {integrationMessage && <div className="mb-3"><Notice tone={integrationMessage.tone}>{integrationMessage.text}</Notice></div>}
       <Card className="divide-y divide-line">
-        <IntegrationRow name="AI assistants" status={integrations.ai ? "Connected" : "Not configured"} ok={integrations.ai}
-          detail={integrations.ai ? "Assistants run on OpenAI models with provider-side storage of conversations disabled (store: false)." : "The AI provider is not configured on this server."} />
+        <IntegrationRow name="AI assistants" status={integrations.ai ? "Configured" : "Not configured"} ok={integrations.ai}
+          detail={integrations.ai ? `AI route: ${aiRoute()}. Local Ollama must be running and reachable from the app server.` : "Configure OpenAI, Vercel AI Gateway, or a reachable local Ollama model on the server."} />
         <IntegrationRow name="Stripe billing" status={integrations.billing ? "Connected" : "Not configured"} ok={integrations.billing}
           detail={integrations.billing ? "Checkout, billing portal and webhook are active." : "Online payment is being set up."} />
 

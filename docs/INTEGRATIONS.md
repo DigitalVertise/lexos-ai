@@ -20,14 +20,36 @@ Two one-time steps in the Supabase dashboard:
 
 **Tested**: schema applied, security advisors reviewed. Tenant-isolation SQL test (`supabase/tests/tenant_isolation.sql`) prepared; run it in the Supabase SQL editor — the expected result is the error message `TENANT_ISOLATION_OK` (the test always rolls back).
 
-## 2. OpenAI (required for AI assistants)
+## 2. AI models: OpenAI, DeepSeek, or local Ollama
+
+Choose the route in the server environment. `AI_PROVIDER=auto` preserves the current behavior: use `OPENAI_API_KEY` when present, otherwise Vercel AI Gateway when running on Vercel.
+
+**DeepSeek through Vercel AI Gateway** (no separate DeepSeek key; billed through the team's Gateway account):
 
 | Variable | Value |
 |---|---|
-| `OPENAI_API_KEY` | from platform.openai.com → API keys (type: Sensitive) |
-| `OPENAI_MODEL` | optional; default `gpt-5-mini`. For higher quality try `gpt-6.1-sol` (check the exact ID on OpenAI's models page). |
+| `AI_PROVIDER` | `gateway` |
+| `OPENAI_MODEL` | `deepseek/deepseek-v3.1` (currently eligible for this team; check `/api/health?models=1` for current availability) |
 
-Requests use the Responses API with `store: false`. Until the key is set, the app shows "AI service not configured" and disables assistant runs — it never fakes answers.
+**Local Ollama** (no hosted model API credits; the Ollama server must be reachable from the Next.js server):
+
+| Variable | Value |
+|---|---|
+| `AI_PROVIDER` | `ollama` |
+| `OLLAMA_MODEL` | Local model tag, e.g. `llama3.2` |
+| `OLLAMA_BASE_URL` | OpenAI-compatible URL; default `http://127.0.0.1:11434/v1` |
+
+For Docker or remote deployments, `127.0.0.1` is the app container/server itself, not your personal computer. Set `OLLAMA_BASE_URL` to an Ollama endpoint reachable from that server; do not expose an unauthenticated Ollama port to the public internet. This local route is server-side only.
+
+**OpenAI directly** remains supported:
+
+| Variable | Value |
+|---|---|
+| `AI_PROVIDER` | `openai` (or `auto`) |
+| `OPENAI_API_KEY` | from platform.openai.com → API keys (type: Sensitive) |
+| `OPENAI_MODEL` | optional; default `gpt-5-mini` |
+
+OpenAI continues to use the Responses API with `store: false`. Ollama and DeepSeek use the OpenAI-compatible Chat Completions API. If the selected provider is not configured, the app shows "AI service not configured" and disables assistant runs — it never fakes answers.
 
 ## 3. Stripe (required for paid packages)
 

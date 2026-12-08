@@ -12,9 +12,12 @@ const schema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url().optional(),
 
   OPENAI_API_KEY: z.string().min(10).optional(),
+  AI_PROVIDER: z.enum(["auto", "openai", "gateway", "ollama"]).default("auto"),
   // Cost-efficient default. On Vercel AI Gateway use a provider-prefixed id
-  // the team is eligible for (see /api/health?models=1), e.g. openai/gpt-5-mini.
+  // the team is eligible for (see /api/health?models=1), e.g. deepseek/deepseek-v3.1.
   OPENAI_MODEL: z.string().default("gpt-5-mini"),
+  OLLAMA_MODEL: z.string().default("llama3.2"),
+  OLLAMA_BASE_URL: z.string().url().default("http://127.0.0.1:11434/v1"),
 
   // FastAPI agent runtime (LiteLLM chat, voice, avatars) — server-to-server.
   AGENT_RUNTIME_URL: z.string().url().optional(),
@@ -64,8 +67,11 @@ export function appUrl(): string {
 export const integrationStatus = () => {
   const e = env();
   return {
-    // Direct OpenAI key, or Vercel AI Gateway (OIDC) when running on Vercel.
-    ai: Boolean(e.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL === "1"),
+    // Provider credentials are checked here; model endpoint reachability is checked on use.
+    ai: e.AI_PROVIDER === "ollama"
+      || (e.AI_PROVIDER === "openai" ? Boolean(e.OPENAI_API_KEY)
+        : e.AI_PROVIDER === "gateway" ? Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL === "1" || process.env.VERCEL_OIDC_TOKEN)
+          : Boolean(e.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL === "1" || process.env.VERCEL_OIDC_TOKEN)),
     billing: Boolean(e.STRIPE_SECRET_KEY && e.STRIPE_WEBHOOK_SECRET && e.STRIPE_PRICE_BASIC && e.STRIPE_PRICE_PRO),
     serviceRole: Boolean(e.SUPABASE_SERVICE_ROLE_KEY),
     // Bigin needs the LexOS Zoho app credentials plus the token encryption key.

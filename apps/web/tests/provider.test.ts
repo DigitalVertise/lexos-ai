@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { isReasoningModel } from "@/lib/ai/provider";
+import { isChatCompletionsModel, isReasoningModel } from "@/lib/ai/provider";
+
+describe("isChatCompletionsModel", () => {
+  it("uses chat completions for DeepSeek Gateway models", () => {
+    expect(isChatCompletionsModel("deepseek/deepseek-v3.1")).toBe(true);
+    expect(isChatCompletionsModel("openai/gpt-5-mini")).toBe(false);
+  });
+});
 
 describe("isReasoningModel", () => {
   it("detects OpenAI reasoning families with or without gateway prefix", () => {
